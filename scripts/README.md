@@ -38,23 +38,8 @@ instance = load_instance("processed/graph_coloring/compressed/tiny/DSJC125.1.col
 
 ### 数据处理工具
 - **parser.py** - 通用数据解析器
-- **compress_datasets.py** - 数据压缩脚本
-- **decompress_datasets.py** - 数据解压脚本
-
-### 数据检查工具
-- **check_npp_completeness.py** - 检查NPP数据集完整性
-- **check_gp_completeness.py** - 检查GP数据集完整性
-- **run_all_checks.sh** - 一键执行所有检查
-
-### 数据清理工具
-- **clean_compressed_files.py** - 清理已压缩的原始文件
-- **remove_duplicate_compressed.py** - 删除重复的压缩文件
-- **clean_directory_structure.py** - 清理混乱的目录结构
-- **organize_npp_by_size.py** - 按规模组织NPP数据集
-
-### 数据生成工具
-- **generate_npp_instances.py** - NPP数据集生成器
-- **generate_missing_instances.py** - 生成缺失规模的NPP实例
+- [decompress_datasets.py](decompress_datasets.py) 用于解压数据
+- [generate_npp_instances.py](../processed/number_partitioning/generate_npp_instances.py) 用于生成数值划分实例
 
 ## 数据格式
 
@@ -65,12 +50,12 @@ instance = load_instance("processed/graph_coloring/compressed/tiny/DSJC125.1.col
 ## 依赖
 
 - Python 3.8+
-- numpy
-- networkx (仅用于某些高级转换功能)
+- 统一加载器使用 Python 标准库，读取仓库压缩包还需 Bash、xz 和 tar。
+- 部分转换脚本需要 numpy 或 networkx。
 
 ## 注意事项
 
-1. 所有图数据都转换为无向图，使用1-based索引
+1. 所有图数据都转换为无向图，文件中的编号从 1 开始，加载后从 0 开始
 2. 数值划分数据支持逐行或单行格式
 3. 头部信息以`#`开头，加载器会自动跳过这些行
 4. 边权重默认为1，除非原始数据指定了权重

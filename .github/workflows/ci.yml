@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  loader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /processed/graph_partitioning/compressed/tiny/dolphins.txt.xz
+            /processed/graph_coloring/compressed/tiny/DSJC125.1.col.txt.xz
+            /processed/number_partitioning/compressed/small/n025d12e00.txt.xz
+      - run: python3 -m compileall -q scripts
+      - name: Load three reference instances and verify their contents
+        run: |
+          python3 - <<'PY'
+          from scripts.unified_loader import load_instance
+
+          dolphins = load_instance("processed/graph_partitioning/compressed/tiny/dolphins.txt.xz")
+          coloring = load_instance("processed/graph_coloring/compressed/tiny/DSJC125.1.col.txt.xz")
+          numbers = load_instance("processed/number_partitioning/compressed/small/n025d12e00.txt.xz")
+
+          # The coloring file has 411 rows before duplicate undirected edges are merged.
+          for graph, nodes, edges in [(dolphins, 62, 159), (coloring, 125, 120)]:
+              assert graph.n == nodes and graph.m == len(graph.edges) == edges, graph.name
+              assert len({(u, v) for u, v, _ in graph.edges}) == edges, graph.name
+              assert all(0 <= u < v < nodes for u, v, _ in graph.edges), graph.name
+          assert numbers.n == len(numbers.values) == 24
+          assert all(value > 0 for value in numbers.values)
+          PY
